@@ -736,3 +736,93 @@ export interface DeleteDepositWalletResponse {
   success: boolean;
   message: string;
 }
+
+
+// ==========================================
+// ADMIN CONTACT MESSAGES
+// ==========================================
+
+export type ContactMessageStatus =
+  | "new"
+  | "read"
+  | "replied"
+  | "closed";
+
+export type ContactEnquiryType =
+  | "General Enquiry"
+  | "Account Assistance"
+  | "Deposit Support"
+  | "Withdrawal Support"
+  | "Investment Enquiry"
+  | "Technical Issue"
+  | "Other";
+
+export type ContactEmailStatus = "pending" | "sent" | "failed";
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  enquiryType: ContactEnquiryType;
+  subject: string;
+  message: string;
+  status: ContactMessageStatus;
+  adminEmailStatus: ContactEmailStatus;
+  customerEmailStatus: ContactEmailStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContactMessagesStatistics {
+  totalMessages: number;
+  newMessages: number;
+  readMessages: number;
+  repliedMessages: number;
+  closedMessages: number;
+}
+
+export interface ContactMessagesPagination {
+  page: number;
+  limit: number;
+  totalMessages: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+export interface GetContactMessagesParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: ContactMessageStatus | "All";
+  enquiryType?: ContactEnquiryType | "All";
+}
+
+export interface GetContactMessagesResponse {
+  success: boolean;
+  statistics: ContactMessagesStatistics;
+  pagination: ContactMessagesPagination;
+  messages: ContactMessage[];
+}
+
+export interface ContactMessageDetailsResponse {
+  success: boolean;
+  message: ContactMessage & {
+    adminEmailId: string | null;
+    customerEmailId: string | null;
+  };
+}
+
+export interface UpdateContactMessageStatusPayload {
+  status: ContactMessageStatus;
+}
+
+export interface UpdateContactMessageStatusResponse {
+  success: boolean;
+  message: string;
+  contactMessage: {
+    id: string;
+    status: ContactMessageStatus;
+    updatedAt: string;
+  };
+}

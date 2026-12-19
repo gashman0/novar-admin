@@ -18,6 +18,11 @@ const queryKeys = {
 
         getDepositWallets: ["depositWallets", "getDepositWallets"] as const,
 
+
+        getContactMessages: ["contactMessages", "getContactMessages"] as const,
+        getContactMessage: ["contactMessage", "getContactMessage"] as const,
+
+
         getAdminDashboard: ['adminDashboard', 'getAdminDashboard'] as const,
     },
 }

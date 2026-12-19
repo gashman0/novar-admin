@@ -35,6 +35,10 @@ const routes = {
         depositWallet: "/admin/deposit-wallets/:id",
         updateDepositWalletStatus: "/admin/deposit-wallets/:id/status",
 
+        contactMessages: "/admin/contact-messages",
+        contactMessage: (id: string) => `/admin/contact-messages/${encodeURIComponent(id)}`,
+        updateContactMessageStatus: (id: string) => `/admin/contact-messages/${encodeURIComponent(id)}/status`,
+
         dashboard: '/admin/dashboard',
         
     }

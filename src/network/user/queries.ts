@@ -27,6 +27,9 @@ import {
   updateDepositWallet,
   updateDepositWalletStatus,
   deleteDepositWallet,
+  contactMessage,
+  contactMessages,
+  updateContactMessageStatus,
 } from ".";
 import queryKeys from "../query-keys";
 import type {
@@ -62,6 +65,11 @@ import type {
   UpdateDepositWalletStatusPayload,
   GetDepositWalletsResponse,
   DeleteDepositWalletResponse,
+  GetContactMessagesParams,
+  GetContactMessagesResponse,
+  ContactMessageDetailsResponse,
+  UpdateContactMessageStatusPayload,
+  UpdateContactMessageStatusResponse,
 } from "./types";
 import { AxiosError } from "axios";
 
@@ -612,6 +620,90 @@ export const useDeleteDepositWallet = () => {
 
     onSuccess: async () => {
       await invalidateDepositWalletQueries(queryClient);
+    },
+  });
+};
+
+
+// ==========================================
+// ADMIN CONTACT MESSAGES QUERIES
+// ==========================================
+
+// Get all contact messages
+export const useContactMessages = (
+  params: GetContactMessagesParams
+) => {
+  return useQuery<GetContactMessagesResponse>({
+    queryKey: [
+      queryKeys.users.getContactMessages,
+      params,
+    ],
+    queryFn: () => contactMessages(params),
+    retry: false,
+    staleTime: 1000 * 60 * 5,
+    refetchInterval: false,
+    placeholderData: keepPreviousData,
+  });
+};
+
+// Get contact message details
+export const useContactMessage = (id: string) => {
+  return useQuery<ContactMessageDetailsResponse>({
+    queryKey: [
+      queryKeys.users.getContactMessage,
+      id,
+    ],
+    queryFn: () => contactMessage(id),
+    enabled: !!id,
+    retry: false,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+  });
+};
+
+// Shared contact message cache invalidation
+const invalidateContactMessageQueries = async (
+  queryClient: ReturnType<typeof useQueryClient>,
+  id?: string
+) => {
+  await Promise.all([
+    queryClient.invalidateQueries({
+      queryKey: [queryKeys.users.getContactMessages],
+    }),
+
+    ...(id
+      ? [
+          queryClient.invalidateQueries({
+            queryKey: [
+              queryKeys.users.getContactMessage,
+              id,
+            ],
+          }),
+        ]
+      : []),
+  ]);
+};
+
+// Update contact message status
+export const useUpdateContactMessageStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    UpdateContactMessageStatusResponse,
+    AxiosError<{ message: string }>,
+    {
+      id: string;
+      payload: UpdateContactMessageStatusPayload;
+    }
+  >({
+    mutationFn: ({ id, payload }) =>
+      updateContactMessageStatus(id, payload),
+
+    onSuccess: async (_, variables) => {
+      await invalidateContactMessageQueries(
+        queryClient,
+        variables.id
+      );
     },
   });
 };
