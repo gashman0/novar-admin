@@ -1,6 +1,31 @@
 import api from "../../api/axios";
 import routes from "../routes";
-import type{ RejectDepositPayload, GetUsersParams, GetWithdrawalsParams, CompleteWithdrawalPayload, RejectWithdrawalPayload, FailWithdrawalPayload, GetAdminTransactionsParams, GetAdminInvestmentsParams, CreateInvestmentPlanPayload, UpdateInvestmentPlanPayload, UpdateInvestmentPlanStatusResponse, GetInvestmentPlansParams, UpdateInvestmentPlanStatusPayload, GetAllReferralsParams, GetAllReferralsResponse, GetReferralByIdResponse, UpdateDepositWalletPayload, CreateDepositWalletPayload, UpdateDepositWalletStatusPayload  } from "./types";
+import type{ 
+  RejectDepositPayload, 
+  GetUsersParams, 
+  GetWithdrawalsParams, 
+  CompleteWithdrawalPayload, 
+  RejectWithdrawalPayload, 
+  FailWithdrawalPayload, 
+  GetAdminTransactionsParams, 
+  GetAdminInvestmentsParams, 
+  CreateInvestmentPlanPayload, 
+  UpdateInvestmentPlanPayload, 
+  UpdateInvestmentPlanStatusResponse, 
+  GetInvestmentPlansParams, 
+  UpdateInvestmentPlanStatusPayload, 
+  GetAllReferralsParams, 
+  GetAllReferralsResponse, 
+  GetReferralByIdResponse, 
+  UpdateDepositWalletPayload, 
+  CreateDepositWalletPayload, 
+  UpdateDepositWalletStatusPayload,
+  GetContactMessagesParams,
+  GetContactMessagesResponse,
+  ContactMessageDetailsResponse,
+  UpdateContactMessageStatusPayload,
+  UpdateContactMessageStatusResponse,
+} from "./types";
 
 
 
@@ -335,6 +360,47 @@ export const deleteDepositWallet = async (walletId: string) => {
   );
 
   const response = await api.delete(url);
+
+  return response.data;
+};
+
+
+// ==========================================
+// ADMIN CONTACT MESSAGES
+// ==========================================
+
+// Get all contact messages
+export const contactMessages = async (
+  params: GetContactMessagesParams
+): Promise<GetContactMessagesResponse> => {
+  const response = await api.get(
+    routes.dashboard.contactMessages,
+    { params }
+  );
+
+  return response.data;
+};
+
+// Get contact message details
+export const contactMessage = async (
+  id: string
+): Promise<ContactMessageDetailsResponse> => {
+  const response = await api.get(
+    routes.dashboard.contactMessage(id)
+  );
+
+  return response.data;
+};
+
+// Update contact message status
+export const updateContactMessageStatus = async (
+  id: string,
+  payload: UpdateContactMessageStatusPayload
+): Promise<UpdateContactMessageStatusResponse> => {
+  const response = await api.patch(
+    routes.dashboard.updateContactMessageStatus(id),
+    payload
+  );
 
   return response.data;
 };

@@ -19,6 +19,7 @@ import {
   Loader2,
   X,
   Wallet,
+  MessageCircle,
 } from "lucide-react";
 
 type AdminSidebarProps = {
@@ -54,6 +55,7 @@ const navigation = [
   },
   {
     items: [
+      { name: "Contact Messages", path: "/contact-messages", icon: MessageCircle },
       { name: "Referrals", path: "/referrals", icon: UsersRound },
     ],
   },
