@@ -39,6 +39,8 @@ const routes = {
         contactMessage: (id: string) => `/admin/contact-messages/${encodeURIComponent(id)}`,
         updateContactMessageStatus: (id: string) => `/admin/contact-messages/${encodeURIComponent(id)}/status`,
 
+        replyToContactMessage: (id: string) => `/admin/contact-messages/${encodeURIComponent(id)}/reply`,
+
         dashboard: '/admin/dashboard',
         
     }
