@@ -54,7 +54,7 @@ const AdminHeader = ({
       {/* Right section */}
       <div className="flex shrink-0 items-center gap-2 sm:gap-5">
         {/* Notifications */}
-        <button
+        {/* <button
           type="button"
           aria-label="Notifications"
           className="relative rounded-full p-2 text-white/70 transition hover:bg-white/5 hover:text-white"
@@ -62,7 +62,7 @@ const AdminHeader = ({
           <Bell size={21} strokeWidth={1.8} />
 
           <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#E1161F] ring-2 ring-[#15181E]" />
-        </button>
+        </button> */}
 
         {/* Admin profile */}
         <button

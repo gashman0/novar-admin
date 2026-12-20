@@ -55,12 +55,12 @@ const AdminLogin = () => {
         <div className="mb-10 text-center">
           <div className="mb-5 flex items-center justify-center gap-3">
             <img
-              src="/Avend Creast 8.svg"
+              src="/novar8 1.svg"
               alt="AvendCrest"
               className="h-12 w-12 object-contain"
             />
 
-            <span className="text-3xl font-bold tracking-wide">AvendCrest</span>
+            <span className="text-3xl font-bold tracking-wide">InvestNovar</span>
           </div>
 
           <div className="inline-flex items-center gap-2 rounded-full border border-[#E1161F]/20 bg-[#E1161F]/10 px-4 py-2">

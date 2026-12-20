@@ -101,13 +101,13 @@ const AdminSidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
         <div className="mb-8 flex shrink-0 items-center justify-between px-2">
           <div className="flex items-center gap-3">
             <img
-              src="/Avend Creast 8.svg"
+              src="/novar8 1.svg"
               alt="AvendCrest"
               className="h-10 w-10 object-contain"
             />
 
             <div>
-              <p className="text-xl font-bold tracking-wide">AvendCrest</p>
+              <p className="text-xl font-bold tracking-wide">InvestNovar</p>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E1161F]">
                 Administration
               </p>
