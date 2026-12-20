@@ -20,6 +20,7 @@ import InvestmentPlan from "./pages/dashboard/InvestmentPlans";
 import Referrals from "./pages/dashboard/Referrals";
 import Settings from "./pages/dashboard/Settings";
 import ContactMessages from "./pages/dashboard/ContactMessages";
+import SendCustomerEmail from "./pages/dashboard/SendCustomerEmail";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -40,6 +41,7 @@ const router = createBrowserRouter(
         <Route path="/referrals" element={<Referrals />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/contact-messages" element={<ContactMessages />} />
+        <Route path="/contact-messages/send-mail" element={<SendCustomerEmail />} />
       </Route>
     </>
   )

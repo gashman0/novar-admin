@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Search,
   Mail,
@@ -12,14 +13,16 @@ import {
   MessageSquare,
   Inbox,
   CheckCircle2,
-  Clock3,
   Archive,
   RefreshCw,
+  Send,
+  Reply,
 } from "lucide-react";
 
 import {
   useContactMessages,
   useUpdateContactMessageStatus,
+  useReplyToContactMessage,
 } from "../../network/user/queries";
 
 import type {
@@ -27,6 +30,15 @@ import type {
   ContactMessageStatus,
   ContactEnquiryType,
 } from "../../network/user/types";
+
+type ContactMessageWithReply = ContactMessage & {
+  adminReply?: {
+    subject: string | null;
+    message: string | null;
+    sentAt: string | null;
+    emailId: string | null;
+  } | null;
+};
 
 const statusStyles: Record<ContactMessageStatus, string> = {
   new: "bg-red-400/10 text-red-400",
@@ -74,6 +86,7 @@ const emailStatusStyles = {
 
 const ContactMessages = () => {
   const [search, setSearch] = useState("");
+
   const [statusFilter, setStatusFilter] = useState<
     ContactMessageStatus | "All"
   >("All");
@@ -83,9 +96,12 @@ const ContactMessages = () => {
   >("All");
 
   const [selectedMessage, setSelectedMessage] =
-    useState<ContactMessage | null>(null);
+    useState<ContactMessageWithReply | null>(null);
 
   const [currentPage, setCurrentPage] = useState(1);
+
+  const [showReplyComposer, setShowReplyComposer] = useState(false);
+  const [replyMessage, setReplyMessage] = useState("");
 
   const pageSize = 6;
 
@@ -104,6 +120,7 @@ const ContactMessages = () => {
   });
 
   const updateStatusMutation = useUpdateContactMessageStatus();
+  const replyMutation = useReplyToContactMessage();
 
   const messages = data?.messages ?? [];
   const statistics = data?.statistics;
@@ -128,6 +145,22 @@ const ContactMessages = () => {
     setCurrentPage(page);
   };
 
+  const closeMessageModal = () => {
+    setSelectedMessage(null);
+    setShowReplyComposer(false);
+    setReplyMessage("");
+    updateStatusMutation.reset();
+    replyMutation.reset();
+  };
+
+  const handleViewMessage = (message: ContactMessage) => {
+    setSelectedMessage(message);
+    setShowReplyComposer(false);
+    setReplyMessage("");
+    updateStatusMutation.reset();
+    replyMutation.reset();
+  };
+
   const handleUpdateStatus = (status: ContactMessageStatus) => {
     if (!selectedMessage || selectedMessage.status === status) return;
 
@@ -143,6 +176,43 @@ const ContactMessages = () => {
               ? { ...current, status }
               : current
           );
+        },
+      }
+    );
+  };
+
+  const handleOpenReplyComposer = () => {
+    setShowReplyComposer(true);
+    setReplyMessage("");
+    replyMutation.reset();
+  };
+
+  const handleSendReply = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!selectedMessage || !replyMessage.trim()) return;
+
+    replyMutation.mutate(
+      {
+        id: selectedMessage.id,
+        payload: {
+          message: replyMessage.trim(),
+        },
+      },
+      {
+        onSuccess: (response) => {
+          setSelectedMessage((current) =>
+            current
+              ? {
+                  ...current,
+                  status: response.contactMessage.status,
+                  adminReply: response.contactMessage.adminReply,
+                }
+              : current
+          );
+
+          setReplyMessage("");
+          setShowReplyComposer(false);
         },
       }
     );
@@ -174,9 +244,19 @@ const ContactMessages = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start rounded-lg border border-white/10 bg-[#1C2028] px-3 py-2 text-xs text-white/50">
-          <MessageSquare size={15} className="text-[#E1161F]" />
-          {statistics?.totalMessages ?? 0} Total Messages
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <Link
+            to="/contact-messages/send-mail"
+            className="flex items-center gap-2 rounded-lg bg-[#D53E0F] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#B8320C]"
+          >
+            <Send size={15} />
+            Send Customer Email
+          </Link>
+
+          <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#1C2028] px-3 py-2.5 text-xs text-white/50">
+            <MessageSquare size={15} className="text-[#E1161F]" />
+            {statistics?.totalMessages ?? 0} Total Messages
+          </div>
         </div>
       </div>
 
@@ -424,7 +504,7 @@ const ContactMessages = () => {
                         <td className="px-5 py-4">
                           <button
                             type="button"
-                            onClick={() => setSelectedMessage(message)}
+                            onClick={() => handleViewMessage(message)}
                             aria-label={`View message from ${message.name}`}
                             className="rounded-lg p-2 text-white/50 transition hover:bg-[#E1161F]/10 hover:text-[#E1161F]"
                           >
@@ -485,7 +565,7 @@ const ContactMessages = () => {
 
                       <button
                         type="button"
-                        onClick={() => setSelectedMessage(message)}
+                        onClick={() => handleViewMessage(message)}
                         className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-white/70 transition hover:bg-[#E1161F] hover:text-white"
                       >
                         <Eye size={15} />
@@ -556,8 +636,7 @@ const ContactMessages = () => {
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
-              setSelectedMessage(null);
-              updateStatusMutation.reset();
+              closeMessageModal();
             }
           }}
         >
@@ -567,6 +646,7 @@ const ContactMessages = () => {
             aria-labelledby="contact-message-title"
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#1C2028] p-5 shadow-2xl sm:p-7"
           >
+            {/* Modal heading */}
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3
@@ -575,17 +655,15 @@ const ContactMessages = () => {
                 >
                   Message Details
                 </h3>
+
                 <p className="mt-1 text-xs text-white/40">
-                  Review the customer's enquiry and manage its status.
+                  Review and respond to the customer's enquiry.
                 </p>
               </div>
 
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedMessage(null);
-                  updateStatusMutation.reset();
-                }}
+                onClick={closeMessageModal}
                 aria-label="Close message details"
                 className="rounded-lg p-2 text-white/50 transition hover:bg-white/5 hover:text-white"
               >
@@ -593,6 +671,7 @@ const ContactMessages = () => {
               </button>
             </div>
 
+            {/* Customer information */}
             <div className="mt-6 flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E1161F]/10 text-sm font-bold text-[#E1161F]">
@@ -603,12 +682,10 @@ const ContactMessages = () => {
                   <h4 className="truncate text-base font-semibold">
                     {selectedMessage.name}
                   </h4>
-                  <a
-                    href={`mailto:${selectedMessage.email}`}
-                    className="mt-1 block truncate text-sm text-white/45 transition hover:text-[#E1161F]"
-                  >
+
+                  <p className="mt-1 truncate text-sm text-white/45">
                     {selectedMessage.email}
-                  </a>
+                  </p>
                 </div>
               </div>
 
@@ -620,6 +697,7 @@ const ContactMessages = () => {
             </div>
 
             <div className="mt-6 space-y-5">
+              {/* Enquiry information */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <p className="text-xs text-white/40">Enquiry Type</p>
@@ -645,12 +723,13 @@ const ContactMessages = () => {
               </div>
 
               <div>
-                <p className="text-xs text-white/40">Message</p>
+                <p className="text-xs text-white/40">Customer Message</p>
                 <div className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-[#15181E] p-4 text-sm leading-7 text-white/75">
                   {selectedMessage.message}
                 </div>
               </div>
 
+              {/* Email delivery information */}
               <div className="rounded-xl border border-white/10 p-4">
                 <h4 className="text-sm font-semibold">
                   Email Delivery
@@ -681,6 +760,36 @@ const ContactMessages = () => {
                 </div>
               </div>
 
+              {/* Previous admin reply */}
+              {selectedMessage.adminReply?.message && (
+                <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.04] p-4">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 size={17} className="text-emerald-400" />
+                    <h4 className="text-sm font-semibold">
+                      Admin Reply Sent
+                    </h4>
+                  </div>
+
+                  {selectedMessage.adminReply.subject && (
+                    <p className="mt-3 text-xs text-white/45">
+                      {selectedMessage.adminReply.subject}
+                    </p>
+                  )}
+
+                  <div className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-white/75">
+                    {selectedMessage.adminReply.message}
+                  </div>
+
+                  {selectedMessage.adminReply.sentAt && (
+                    <p className="mt-3 text-xs text-white/40">
+                      Sent on{" "}
+                      {formatDateTime(selectedMessage.adminReply.sentAt)}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Status update */}
               <div>
                 <label
                   htmlFor="message-status"
@@ -692,7 +801,10 @@ const ContactMessages = () => {
                 <select
                   id="message-status"
                   value={selectedMessage.status}
-                  disabled={updateStatusMutation.isPending}
+                  disabled={
+                    updateStatusMutation.isPending ||
+                    replyMutation.isPending
+                  }
                   onChange={(e) =>
                     handleUpdateStatus(
                       e.target.value as ContactMessageStatus
@@ -727,30 +839,172 @@ const ContactMessages = () => {
                   </p>
                 )}
               </div>
+
+              {/* Reply composer */}
+              {showReplyComposer && (
+                <form
+                  onSubmit={handleSendReply}
+                  className="space-y-4 rounded-xl border border-white/10 bg-[#15181E] p-4 sm:p-5"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Reply size={17} className="text-[#E1161F]" />
+                      <h4 className="text-sm font-semibold">
+                        Compose Reply
+                      </h4>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowReplyComposer(false);
+                        setReplyMessage("");
+                        replyMutation.reset();
+                      }}
+                      className="rounded-lg p-1.5 text-white/40 transition hover:bg-white/5 hover:text-white"
+                      aria-label="Close reply composer"
+                    >
+                      <X size={17} />
+                    </button>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="reply-recipient"
+                      className="text-xs text-white/45"
+                    >
+                      Recipient
+                    </label>
+
+                    <input
+                      id="reply-recipient"
+                      type="email"
+                      value={selectedMessage.email}
+                      readOnly
+                      className="mt-2 h-11 w-full rounded-lg border border-white/10 bg-[#1C2028] px-3 text-sm text-white/70 outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="reply-subject"
+                      className="text-xs text-white/45"
+                    >
+                      Subject
+                    </label>
+
+                    <input
+                      id="reply-subject"
+                      type="text"
+                      value={
+                        /^re\s*:/i.test(selectedMessage.subject)
+                          ? selectedMessage.subject
+                          : `Re: ${selectedMessage.subject}`
+                      }
+                      readOnly
+                      className="mt-2 h-11 w-full rounded-lg border border-white/10 bg-[#1C2028] px-3 text-sm text-white/70 outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="reply-message"
+                      className="text-xs text-white/45"
+                    >
+                      Your Reply
+                    </label>
+
+                    <textarea
+                      id="reply-message"
+                      rows={7}
+                      maxLength={5000}
+                      required
+                      value={replyMessage}
+                      onChange={(e) => setReplyMessage(e.target.value)}
+                      placeholder="Write your response to the customer..."
+                      disabled={replyMutation.isPending}
+                      className="mt-2 w-full resize-y rounded-lg border border-white/10 bg-[#1C2028] p-3 text-sm leading-6 text-white outline-none placeholder:text-white/25 transition focus:border-[#E1161F] disabled:opacity-50"
+                    />
+
+                    <p className="mt-1 text-right text-[11px] text-white/35">
+                      {replyMessage.length}/5000 characters
+                    </p>
+                  </div>
+
+                  {replyMutation.isError && (
+                    <div className="rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-xs leading-5 text-red-400">
+                      {replyMutation.error.response?.data?.message ||
+                        "Unable to send your reply. Please try again."}
+                    </div>
+                  )}
+
+                  {replyMutation.isSuccess && (
+                    <div className="flex items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3 text-xs text-emerald-400">
+                      <CheckCircle2 size={15} />
+                      Reply sent successfully.
+                    </div>
+                  )}
+
+                  <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <button
+                      type="button"
+                      disabled={replyMutation.isPending}
+                      onClick={() => {
+                        setShowReplyComposer(false);
+                        setReplyMessage("");
+                        replyMutation.reset();
+                      }}
+                      className="rounded-lg border border-white/10 px-5 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={
+                        !replyMessage.trim() ||
+                        replyMutation.isPending
+                      }
+                      className="flex items-center justify-center gap-2 rounded-lg bg-[#E1161F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#c9131b] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {replyMutation.isPending ? (
+                        <>
+                          <RefreshCw size={16} className="animate-spin" />
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          <Send size={16} />
+                          Send Reply
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
 
-            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedMessage(null);
-                  updateStatusMutation.reset();
-                }}
-                className="rounded-lg border border-white/10 px-5 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5"
-              >
-                Close
-              </button>
+            {/* Modal footer */}
+            {!showReplyComposer && (
+              <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={closeMessageModal}
+                  className="rounded-lg border border-white/10 px-5 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5"
+                >
+                  Close
+                </button>
 
-              <a
-                href={`mailto:${selectedMessage.email}?subject=${encodeURIComponent(
-                  `Re: ${selectedMessage.subject}`
-                )}`}
-                className="flex items-center justify-center gap-2 rounded-lg bg-[#E1161F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#c9131b]"
-              >
-                <Mail size={16} />
-                Reply via Email
-              </a>
-            </div>
+                <button
+                  type="button"
+                  onClick={handleOpenReplyComposer}
+                  className="flex items-center justify-center gap-2 rounded-lg bg-[#E1161F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#c9131b]"
+                >
+                  <Mail size={16} />
+                  Reply to Customer
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

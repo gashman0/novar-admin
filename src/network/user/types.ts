@@ -826,3 +826,42 @@ export interface UpdateContactMessageStatusResponse {
     updatedAt: string;
   };
 }
+
+export interface ReplyToContactMessagePayload {
+  message: string;
+}
+
+export interface ReplyToContactMessageResponse {
+  success: boolean;
+  message: string;
+  contactMessage: {
+    id: string;
+    status: ContactMessageStatus;
+    adminReply: {
+      subject: string;
+      message: string;
+      sentAt: string;
+      emailId: string | null;
+    };
+    updatedAt: string;
+  };
+}
+
+// ==========================================
+// ADMIN SEND CUSTOMER EMAIL
+// ==========================================
+
+export interface SendCustomerEmailPayload {
+  subject: string;
+  message: string;
+}
+
+export interface SendCustomerEmailResponse {
+  success: boolean;
+  message: string;
+  email: {
+    recipient: string;
+    subject: string;
+    emailId: string;
+  };
+}

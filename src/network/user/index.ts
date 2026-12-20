@@ -25,6 +25,10 @@ import type{
   ContactMessageDetailsResponse,
   UpdateContactMessageStatusPayload,
   UpdateContactMessageStatusResponse,
+  ReplyToContactMessagePayload,
+  ReplyToContactMessageResponse,
+  SendCustomerEmailPayload,
+  SendCustomerEmailResponse,
 } from "./types";
 
 
@@ -399,6 +403,34 @@ export const updateContactMessageStatus = async (
 ): Promise<UpdateContactMessageStatusResponse> => {
   const response = await api.patch(
     routes.dashboard.updateContactMessageStatus(id),
+    payload
+  );
+
+  return response.data;
+};
+
+export const replyToContactMessage = async (
+  id: string,
+  payload: ReplyToContactMessagePayload
+): Promise<ReplyToContactMessageResponse> => {
+  const response = await api.post(
+    routes.dashboard.replyToContactMessage(id),
+    payload
+  );
+
+  return response.data;
+};
+
+// ==========================================
+// ADMIN SEND CUSTOMER EMAIL
+// ==========================================
+
+export const sendCustomerEmail = async (
+  userId: string,
+  payload: SendCustomerEmailPayload
+): Promise<SendCustomerEmailResponse> => {
+  const response = await api.post(
+    `/admin/users/${userId}/send-email`,
     payload
   );
 

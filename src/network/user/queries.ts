@@ -30,6 +30,8 @@ import {
   contactMessage,
   contactMessages,
   updateContactMessageStatus,
+  replyToContactMessage,
+  sendCustomerEmail,
 } from ".";
 import queryKeys from "../query-keys";
 import type {
@@ -70,6 +72,10 @@ import type {
   ContactMessageDetailsResponse,
   UpdateContactMessageStatusPayload,
   UpdateContactMessageStatusResponse,
+  ReplyToContactMessagePayload,
+  ReplyToContactMessageResponse,
+  SendCustomerEmailPayload,
+  SendCustomerEmailResponse,
 } from "./types";
 import { AxiosError } from "axios";
 
@@ -705,5 +711,48 @@ export const useUpdateContactMessageStatus = () => {
         variables.id
       );
     },
+  });
+};
+
+export const useReplyToContactMessage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    ReplyToContactMessageResponse,
+    AxiosError<{ message: string }>,
+    { id: string; payload: ReplyToContactMessagePayload }
+  >({
+    mutationFn: ({ id, payload }) =>
+      replyToContactMessage(id, payload),
+
+    onSuccess: async (_, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: [queryKeys.users.getContactMessages],
+        }),
+
+        queryClient.invalidateQueries({
+          queryKey: [queryKeys.users.getContactMessage, variables.id],
+        }),
+      ]);
+    },
+  });
+};
+
+// ==========================================
+// ADMIN SEND CUSTOMER EMAIL QUERY
+// ==========================================
+
+export const useSendCustomerEmail = () => {
+  return useMutation<
+    SendCustomerEmailResponse,
+    AxiosError<{ message: string }>,
+    {
+      userId: string;
+      payload: SendCustomerEmailPayload;
+    }
+  >({
+    mutationFn: ({ userId, payload }) =>
+      sendCustomerEmail(userId, payload),
   });
 };
