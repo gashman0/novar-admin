@@ -21,6 +21,7 @@ import Referrals from "./pages/dashboard/Referrals";
 import Settings from "./pages/dashboard/Settings";
 import ContactMessages from "./pages/dashboard/ContactMessages";
 import SendCustomerEmail from "./pages/dashboard/SendCustomerEmail";
+import FundCustomer from "./pages/dashboard/FundCustomer";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -34,6 +35,7 @@ const router = createBrowserRouter(
         <Route path="/wallets" element={<Wallets />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/deposits" element={<Deposits />} />
+        <Route path="/deposits/fund-customer" element={<FundCustomer />} />
         <Route path="/withdrawals" element={<Withdrawals />} />
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/investments" element={<Investments />} />

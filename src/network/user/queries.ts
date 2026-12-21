@@ -32,6 +32,9 @@ import {
   updateContactMessageStatus,
   replyToContactMessage,
   sendCustomerEmail,
+  searchFundingCustomers,
+  fundCustomerWallet,
+  getWalletFundingQuote,
 } from ".";
 import queryKeys from "../query-keys";
 import type {
@@ -76,6 +79,11 @@ import type {
   ReplyToContactMessageResponse,
   SendCustomerEmailPayload,
   SendCustomerEmailResponse,
+  SearchFundingCustomersResponse,
+  FundCustomerWalletPayload,
+  FundCustomerWalletResponse,
+  WalletFundingQuoteResponse,
+  CryptoAsset
 } from "./types";
 import { AxiosError } from "axios";
 
@@ -754,5 +762,73 @@ export const useSendCustomerEmail = () => {
   >({
     mutationFn: ({ userId, payload }) =>
       sendCustomerEmail(userId, payload),
+  });
+};
+
+// ==========================================
+// ADMIN WALLET FUNDING QUERIES
+// ==========================================
+
+export const useSearchFundingCustomers = (search: string) => {
+  return useQuery<SearchFundingCustomersResponse>({
+    queryKey: [
+      queryKeys.users.getFundingCustomers,
+      search,
+    ],
+    queryFn: () => searchFundingCustomers(search),
+    enabled: search.trim().length >= 2,
+    retry: false,
+    staleTime: 1000 * 30,
+  });
+};
+
+export const useWalletFundingQuote = (
+  asset: CryptoAsset,
+  amountUSD: number
+) => {
+  return useQuery<WalletFundingQuoteResponse>({
+    queryKey: [
+      queryKeys.users.getWalletFundingQuote,
+      asset,
+      amountUSD,
+    ],
+    queryFn: () => getWalletFundingQuote(asset, amountUSD),
+    enabled:
+      Number.isFinite(amountUSD) &&
+      amountUSD > 0 &&
+      Math.round(amountUSD * 100) / 100 === amountUSD,
+    retry: false,
+    staleTime: 1000 * 30,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useFundCustomerWallet = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    FundCustomerWalletResponse,
+    AxiosError<{ message: string }>,
+    {
+      payload: FundCustomerWalletPayload;
+      idempotencyKey: string;
+    }
+  >({
+    mutationFn: ({ payload, idempotencyKey }) =>
+      fundCustomerWallet(payload, idempotencyKey),
+
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: [queryKeys.users.getUsers],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [queryKeys.users.getAllTransactions],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [queryKeys.users.getAdminDashboard],
+        }),
+      ]);
+    },
   });
 };
