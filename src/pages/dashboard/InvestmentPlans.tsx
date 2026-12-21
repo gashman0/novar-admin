@@ -45,6 +45,7 @@ type PlanFormData = {
   description: string;
   minInvestment: string;
   maxInvestment: string;
+  unlimitedMaxInvestment: boolean;
   dailyRoi: string;
   durationDays: string;
   features: string;
@@ -56,6 +57,7 @@ const emptyForm: PlanFormData = {
   description: "",
   minInvestment: "",
   maxInvestment: "",
+  unlimitedMaxInvestment: false,
   dailyRoi: "",
   durationDays: "",
   features: "",
@@ -72,6 +74,14 @@ const formatUSD = (amount: number | null | undefined) =>
     currency: "USD",
     maximumFractionDigits: 2,
   });
+
+  const formatInvestmentMaximum = (
+    amount: number | null | undefined
+  ) => {
+    return amount === null || amount === undefined
+      ? "Unlimited"
+      : formatUSD(amount);
+  };
 
 const formatDate = (date: string) => {
   if (!date) return "—";
@@ -220,7 +230,11 @@ export default function InvestmentPlans() {
       name: plan.name,
       description: plan.description,
       minInvestment: String(plan.minInvestment),
-      maxInvestment: String(plan.maxInvestment),
+      maxInvestment:
+        plan.maxInvestment === null
+          ? ""
+          : String(plan.maxInvestment),
+      unlimitedMaxInvestment: plan.maxInvestment === null,
       dailyRoi: String(plan.dailyRoi),
       durationDays: String(plan.durationDays),
       features: plan.features.join("\n"),
@@ -247,7 +261,11 @@ export default function InvestmentPlans() {
     const description = form.description.trim();
 
     const minInvestment = Number(form.minInvestment);
-    const maxInvestment = Number(form.maxInvestment);
+
+    const maxInvestment = form.unlimitedMaxInvestment
+      ? null
+      : Number(form.maxInvestment);
+
     const dailyRoi = Number(form.dailyRoi);
     const durationDays = Number(form.durationDays);
 
@@ -275,9 +293,12 @@ export default function InvestmentPlans() {
     }
 
     if (
-      !Number.isFinite(maxInvestment) ||
-      maxInvestment < 0 ||
-      maxInvestment < minInvestment
+      !form.unlimitedMaxInvestment &&
+      (
+        !Number.isFinite(maxInvestment) ||
+        maxInvestment === null ||
+        maxInvestment < minInvestment
+      )
     ) {
       setFormError(
         "Maximum investment cannot be lower than minimum investment."
@@ -709,7 +730,7 @@ export default function InvestmentPlans() {
                         </p>
 
                         <p className="mt-1 text-xs text-gray-500">
-                          to {formatUSD(plan.maxInvestment)}
+                          to {formatInvestmentMaximum(plan.maxInvestment)}
                         </p>
                       </td>
 
@@ -878,7 +899,7 @@ export default function InvestmentPlans() {
                       </p>
 
                       <p className="text-xs text-gray-400">
-                        to {formatUSD(plan.maxInvestment)}
+                        to {formatInvestmentMaximum(plan.maxInvestment)}
                       </p>
                     </div>
 
@@ -1086,9 +1107,11 @@ export default function InvestmentPlans() {
                   />
                 </div>
 
+
                 {/* INVESTMENT VALUES */}
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {/* MINIMUM INVESTMENT */}
                   <div>
                     <label className="mb-2 block text-xs font-medium text-gray-400">
                       Minimum investment (USD)
@@ -1101,38 +1124,64 @@ export default function InvestmentPlans() {
                       step="any"
                       value={form.minInvestment}
                       onChange={(event) =>
-                        updateForm(
-                          "minInvestment",
-                          event.target.value
-                        )
+                        updateForm("minInvestment", event.target.value)
                       }
                       placeholder="100"
                       className="w-full rounded-lg border border-white/10 bg-[#15181E] px-3 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-red-500/50"
                     />
                   </div>
 
+                  {/* MAXIMUM INVESTMENT */}
                   <div>
                     <label className="mb-2 block text-xs font-medium text-gray-400">
                       Maximum investment (USD)
                     </label>
 
                     <input
-                      required
+                      required={!form.unlimitedMaxInvestment}
                       type="number"
-                      min="0"
+                      min={form.minInvestment || "0"}
                       step="any"
+                      disabled={form.unlimitedMaxInvestment}
                       value={form.maxInvestment}
                       onChange={(event) =>
-                        updateForm(
-                          "maxInvestment",
-                          event.target.value
-                        )
+                        updateForm("maxInvestment", event.target.value)
                       }
-                      placeholder="999"
-                      className="w-full rounded-lg border border-white/10 bg-[#15181E] px-3 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-red-500/50"
+                      placeholder="5000"
+                      className="w-full rounded-lg border border-white/10 bg-[#15181E] px-3 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-red-500/50 disabled:cursor-not-allowed disabled:opacity-40"
                     />
+
+                    <label className="mt-3 flex cursor-pointer items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={form.unlimitedMaxInvestment}
+                        onChange={(event) => {
+                          const checked = event.target.checked;
+
+                          setForm((previous) => ({
+                            ...previous,
+                            unlimitedMaxInvestment: checked,
+                            maxInvestment: checked
+                              ? ""
+                              : previous.maxInvestment,
+                          }));
+                        }}
+                        className="h-4 w-4 accent-[#E1161F]"
+                      />
+
+                      <span className="text-xs font-medium text-gray-400">
+                        Unlimited maximum investment
+                      </span>
+                    </label>
+
+                    <p className="mt-1 text-[11px] text-gray-500">
+                      {form.unlimitedMaxInvestment
+                        ? "Investors can invest any amount above the minimum."
+                        : "Set the maximum amount investors can invest."}
+                    </p>
                   </div>
 
+                  {/* DAILY ROI */}
                   <div>
                     <label className="mb-2 block text-xs font-medium text-gray-400">
                       Daily ROI (%)
@@ -1156,6 +1205,7 @@ export default function InvestmentPlans() {
                     </p>
                   </div>
 
+                  {/* INVESTMENT DURATION */}
                   <div>
                     <label className="mb-2 block text-xs font-medium text-gray-400">
                       Investment duration (days)
@@ -1168,16 +1218,14 @@ export default function InvestmentPlans() {
                       step="1"
                       value={form.durationDays}
                       onChange={(event) =>
-                        updateForm(
-                          "durationDays",
-                          event.target.value
-                        )
+                        updateForm("durationDays", event.target.value)
                       }
                       placeholder="30"
                       className="w-full rounded-lg border border-white/10 bg-[#15181E] px-3 py-3 text-sm text-white outline-none placeholder:text-gray-600 focus:border-red-500/50"
                     />
                   </div>
                 </div>
+
 
                 {/* FEATURES */}
 
@@ -1349,7 +1397,7 @@ export default function InvestmentPlans() {
 
                 <DetailCard
                   label="Maximum investment"
-                  value={formatUSD(selectedPlan.maxInvestment)}
+                  value={formatInvestmentMaximum(selectedPlan.maxInvestment)}
                 />
 
                 <DetailCard

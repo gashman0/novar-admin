@@ -559,14 +559,15 @@ export interface GetInvestmentPlansResponse {
 }
 
 export interface CreateInvestmentPlanPayload {
-  name: string;
+  name?: string;
   description: string;
   minInvestment: number;
-  maxInvestment: number;
+  maxInvestment?: number | null;
   dailyRoi: number;
   durationDays: number;
   features: string[];
   featured: boolean;
+  status?: "active" | "inactive";
 }
 
 export type UpdateInvestmentPlanPayload =
