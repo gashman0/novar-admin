@@ -29,6 +29,11 @@ import type{
   ReplyToContactMessageResponse,
   SendCustomerEmailPayload,
   SendCustomerEmailResponse,
+  SearchFundingCustomersResponse,
+  FundCustomerWalletPayload,
+  FundCustomerWalletResponse,
+  CryptoAsset,
+  WalletFundingQuoteResponse,
 } from "./types";
 
 
@@ -432,6 +437,54 @@ export const sendCustomerEmail = async (
   const response = await api.post(
     `/admin/users/${userId}/send-email`,
     payload
+  );
+
+  return response.data;
+};
+
+// ==========================================
+// ADMIN WALLET FUNDING
+// ==========================================
+
+export const searchFundingCustomers = async (
+  search: string
+): Promise<SearchFundingCustomersResponse> => {
+  const response = await api.get(
+    routes.dashboard.walletFunding.customers,
+    {
+      params: { search },
+    }
+  );
+
+  return response.data;
+};
+
+export const getWalletFundingQuote = async (
+  asset: CryptoAsset,
+  amountUSD: number
+): Promise<WalletFundingQuoteResponse> => {
+  const response = await api.get(
+    routes.dashboard.walletFunding.quote,
+    {
+      params: { asset, amountUSD },
+    }
+  );
+
+  return response.data;
+};
+
+export const fundCustomerWallet = async (
+  payload: FundCustomerWalletPayload,
+  idempotencyKey: string
+): Promise<FundCustomerWalletResponse> => {
+  const response = await api.post(
+    routes.dashboard.walletFunding.fundCustomer,
+    payload,
+    {
+      headers: {
+        "Idempotency-Key": idempotencyKey,
+      },
+    }
   );
 
   return response.data;

@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Search,
   Filter,
@@ -99,6 +100,8 @@ const Deposits = () => {
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [processingId, setProcessingId] = useState<string | null>(null);
+
+  const navigate = useNavigate();
 
   const pageSize = 5;
 
@@ -333,9 +336,20 @@ const Deposits = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start rounded-lg border border-white/10 bg-[#1C2028] px-3 py-2 text-xs text-white/50">
-          <Wallet size={15} className="text-[#E1161F]" />
-          Five supported cryptocurrencies
+        <div className="flex flex-wrap items-center gap-3 self-start">
+          <button
+            type="button"
+            onClick={() => navigate("/deposits/fund-customer")}
+            className="flex items-center gap-2 rounded-lg bg-[#E1161F] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c9131b]"
+          >
+            <Wallet size={16} />
+            Fund Customer
+          </button>
+
+          <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#1C2028] px-3 py-2 text-xs text-white/50">
+            <Wallet size={15} className="text-[#E1161F]" />
+            Five supported cryptocurrencies
+          </div>
         </div>
       </div>
 

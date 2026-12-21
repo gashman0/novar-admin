@@ -567,7 +567,7 @@ export interface CreateInvestmentPlanPayload {
   durationDays: number;
   features: string[];
   featured: boolean;
-  status?: "active" | "inactive";
+  status?: "active" | "inactive"; 
 }
 
 export type UpdateInvestmentPlanPayload =
@@ -865,4 +865,57 @@ export interface SendCustomerEmailResponse {
     subject: string;
     emailId: string;
   };
+}
+// ==========================================
+// ADMIN WALLET FUNDING
+// ==========================================
+
+export interface FundingCustomer {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface SearchFundingCustomersResponse {
+  success: boolean;
+  customers: FundingCustomer[];
+}
+
+export interface WalletFundingQuote {
+  asset: CryptoAsset;
+  amountUSD: number;
+  priceUSD: number;
+  cryptoAmount: number;
+}
+
+export interface WalletFundingQuoteResponse {
+  success: boolean;
+  quote: WalletFundingQuote;
+  fetchedAt: number | string;
+}
+
+export interface FundCustomerWalletPayload {
+  userId: string;
+  asset: CryptoAsset;
+  amountUSD: number;
+  description?: string;
+}
+
+export interface FundingResult {
+  transactionId: string;
+  asset: CryptoAsset;
+  amount: number;
+  amountUSD: number;
+  priceUSD: number;
+  assetBalance: number;
+  assetValueUSD: number;
+  totalBalanceUSD: number;
+}
+
+export interface FundCustomerWalletResponse {
+  success: boolean;
+  message: string;
+  duplicate: boolean;
+  funding: FundingResult;
+  marketPricesFetchedAt?: number | string;
 }

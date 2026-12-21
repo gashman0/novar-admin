@@ -41,6 +41,12 @@ const routes = {
 
         replyToContactMessage: (id: string) => `/admin/contact-messages/${encodeURIComponent(id)}/reply`,
 
+        walletFunding: {
+            customers: "/admin/wallet-funding/customers",
+            fundCustomer: "/admin/wallet-funding",
+            quote: "/admin/wallet-funding/quote",
+        },
+
         dashboard: '/admin/dashboard',
         
     }
