@@ -213,7 +213,7 @@ const FundCustomer = () => {
         <div>
           <button
             type="button"
-            onClick={() => navigate("/admin/deposits")}
+            onClick={() => navigate("/deposits")}
             className="mb-4 flex items-center gap-2 text-sm text-white/50 transition hover:text-white"
           >
             <ArrowLeft size={16} />
